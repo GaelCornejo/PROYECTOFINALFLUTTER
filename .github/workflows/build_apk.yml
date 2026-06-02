@@ -1,0 +1,48 @@
+name: Compilar APK de Flutter
+
+on:
+  push:
+    branches:
+      - main # Se activará cada vez que subas cambios a la rama main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    # Esto le avisa a GitHub que ejecute los comandos dentro de tu subcarpeta
+    defaults:
+      run:
+        working-directory: ./flutterr
+
+    steps:
+      # 1. Descargar el código del repositorio
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      # 2. Configurar Java (JDK) en la nube de GitHub
+      - name: Configurar Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      # 3. Configurar Flutter en la nube
+      - name: Configurar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      # 4. Descargar las librerías del proyecto
+      - name: Instalar dependencias
+        run: flutter pub get
+
+      # 5. Compilar el APK para celular
+      - name: Compilar APK
+        run: flutter build apk --release
+
+      # 6. Guardar el archivo APK para que lo puedas descargar
+      - name: Subir APK final
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-escolar-release
+          path: flutterr/build/app/outputs/flutter-apk/app-release.apk
